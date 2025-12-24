@@ -16,6 +16,7 @@ import {
   calculateDaysUntil,
   getPlanType,
 } from '@/data/techniques';
+import { downloadPDF } from './ActionPlanPDF';
 
 const TOTAL_STEPS = 6;
 
@@ -41,12 +42,16 @@ export default function IntakeForm() {
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
-    // TODO: Send to API, generate PDF, etc.
-    console.log('Submitting:', data);
-    setTimeout(() => {
+    try {
+      // Generate and download the PDF
+      await downloadPDF(data as IntakeData);
       setStep(TOTAL_STEPS + 1); // Show confirmation
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('There was an error generating your plan. Please try again.');
+    } finally {
       setIsSubmitting(false);
-    }, 1500);
+    }
   };
 
   return (
@@ -605,7 +610,7 @@ function StepConfirmation({ data }: { data: IntakeData }) {
 
       <h2 className="mb-2 text-2xl font-bold text-slate-800">You're all set, {data.name}!</h2>
       <p className="mb-8 text-slate-600">
-        Check your email ({data.email}) for your personalized action plan PDF.
+        Your personalized action plan PDF has been downloaded.
       </p>
 
       <div className="mb-8 rounded-xl border border-slate-200 bg-white p-6 text-left">
@@ -615,7 +620,7 @@ function StepConfirmation({ data }: { data: IntakeData }) {
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-700">
               1
             </span>
-            <span>Open your PDF and review Day 1</span>
+            <span>Open the downloaded PDF and review Day 1</span>
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-700">
